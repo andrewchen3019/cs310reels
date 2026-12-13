@@ -266,3 +266,56 @@ mark { background: linear-gradient(transparent 55%, rgba(255,230,0,.55) 55%); co
 .tabs button { flex: 1; padding: 10px; font-weight: 700; color: #777; border-bottom: 2px solid transparent; }
 .tabs button.on { color: #fff; border-color: #fff; }
 .reset { margin-top: 22px; color: #ff6b81; font-size: 13px; }
+
+/* ---------- pictures ---------- */
+.pic-wrap {
+  background: rgba(5,6,14,.72); border: 1px solid var(--line); border-radius: 14px; padding: 10px;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.pic { display: block; width: 100%; height: auto; overflow: visible; }
+.pic .tx { fill: #fff; font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; }
+.pic .bx { fill: rgba(255,255,255,.07); stroke: rgba(255,255,255,.65); stroke-width: 1.2; }
+.pic .b1 { fill: color-mix(in srgb, var(--c1) 45%, transparent); stroke: var(--c1); stroke-width: 1.4; }
+.pic .b2 { fill: color-mix(in srgb, var(--c2) 55%, transparent); stroke: #fff; stroke-width: 1.2; }
+.pic .bad { fill: rgba(255,77,109,.3); stroke: var(--bad); stroke-dasharray: 4 3; }
+.pic .free { fill: rgba(255,255,255,.04); stroke: rgba(255,255,255,.35); stroke-dasharray: 3 3; }
+.pic .waste { fill: rgba(255,77,109,.22); stroke: rgba(255,77,109,.7); stroke-dasharray: 4 3; }
+.pic .data { fill: rgba(255,255,255,.18); stroke: rgba(255,255,255,.6); }
+.pic .hit { fill: #ffe14d; }
+.pic .ring { fill: none; stroke: #ffe14d; stroke-width: 2.5; }
+.pic .ln { stroke: rgba(255,255,255,.85); stroke-width: 1.5; fill: none; }
+.pic .ln.dash { stroke-dasharray: 4 4; stroke: rgba(255,255,255,.55); }
+.pic .ln.flow { stroke-dasharray: 6 5; animation: dash 1s linear infinite; stroke: #ffe14d; }
+.pic .bad-ln { stroke: var(--bad); stroke-width: 3; }
+.pic .wave { stroke: #ffe14d; stroke-width: 2; stroke-dasharray: 600; animation: draw 3s linear infinite; }
+.pic .wave2 { stroke: #7cf; stroke-width: 2; stroke-dasharray: 600; animation: draw 6s linear infinite; }
+.pic .dot { fill: #ffe14d; filter: drop-shadow(0 0 4px #ffe14d); }
+.pic .dot2 { fill: #ff5fa2; filter: drop-shadow(0 0 4px #ff5fa2); }
+.pic .byte { fill: #ffe14d; }
+.pic .tube { fill: rgba(255,255,255,.06); stroke: rgba(255,255,255,.6); }
+.pic .spin { fill: none; stroke: #ffe14d; stroke-width: 2.5; stroke-dasharray: 20 18; }
+.pic .platter { fill: rgba(255,255,255,.08); stroke: rgba(255,255,255,.7); }
+.pic .track { fill: none; stroke: rgba(255,255,255,.3); stroke-dasharray: 3 4; }
+.pic .hub { fill: rgba(255,255,255,.6); }
+.pic .sector { stroke: rgba(255,255,255,.18); }
+.pic .arm { stroke: #fff; stroke-width: 5; stroke-linecap: round; }
+@keyframes dash { to { stroke-dashoffset: -22; } }
+@keyframes draw { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
+.transcript .pic-wrap { backdrop-filter: none; background: #0c0c12; --c1: #ff3d6e; --c2: #7a1cff; }
+
+/* ---------- cover art ---------- */
+.cover { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.cover-wrap { position: absolute; right: -16%; top: 18%; width: 78%; opacity: .1; transform: rotate(-12deg); animation: sway 12s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes sway { to { transform: rotate(-4deg) translateY(-4%); } }
+.reel:not(.playing) .cover-wrap { animation-play-state: paused; }
+.tile .cover { position: absolute; width: 70%; right: -12%; top: 22%; opacity: .25; stroke-width: 9; }
+.tile .has-pic { position: absolute; bottom: 6px; right: 7px; font-size: 11px; }
+.tile .tt { position: relative; padding-right: 14px; }
+
+/* sound */
+.audio { cursor: pointer; }
+.audio .snd { font-size: 13px; }
+body.music-on .reel.playing .disc { box-shadow: 0 0 0 3px rgba(255,255,255,.25), 0 0 18px var(--c1); }
+@media (prefers-reduced-motion: reduce) {
+  .reel-bg, .glyph, .cover-wrap, .audio .mq, .pic .ln.flow, .pic .wave, .pic .wave2 { animation: none !important; }
+}

@@ -34,6 +34,7 @@
 
   function frameDuration(f) {
     if (f.type === "quiz") return Infinity;
+    if (f.type === "pic") return 8000;
     const words = frameText(f).split(/\s+/).length;
     if (f.type === "code") return Math.min(22000, 4000 + f.code.split("\n").length * 750 + words * 60);
     return Math.min(18000, Math.max(4200, 2200 + words * 260));
@@ -58,6 +59,8 @@
         return `<h2 class="f-head" ${d()}>${md(f.head)}</h2><ul class="f-list">${f.items.map((it, k) => `<li style="--i:${k}">${md(it)}</li>`).join("")}</ul>`;
       case "code":
         return `<h2 class="f-head" ${d()}>${md(f.head)}</h2><pre class="f-code" ${d()}>${codeHtml(f.code)}</pre>${f.caption ? `<div class="f-cap" ${d()}>${md(f.caption)}</div>` : ""}`;
+      case "pic":
+        return `<h2 class="f-head" ${d()}>${md(f.head)}</h2><div class="pic-wrap" ${d()}>${(window.PICS || {})[f.pic] || ""}</div>${f.caption ? `<div class="f-cap" ${d()}>${md(f.caption)}</div>` : ""}`;
       case "quiz":
         return `<span class="quiz-tag" ${d()}>Exam check</span><div class="quiz-q" ${d()}>${md(f.q)}</div>
           <div class="opts" ${d()}>${f.options.map((o, k) => `<button class="opt" data-k="${k}">${String.fromCharCode(65 + k)}. ${md(o)}</button>`).join("")}</div>
@@ -76,6 +79,8 @@
     });
     S.quiz[key] = ok;
     persist();
+    SOUND.sfx(ok ? "right" : "wrong");
+    if (SOUND.voiceOn) SOUND.speak((ok ? "Correct! " : `Not quite. The answer is ${"ABCD"[f.answer]}. `) + (f.why || ""));
     $(".quiz-fb", container).innerHTML = `<div class="why ${ok ? "" : "bad"}"><div class="why-title">${ok ? "✅ Correct!" : "❌ Not quite — answer " + String.fromCharCode(65 + f.answer)}</div>${md(f.why || "")}</div>${onDone ? `<button class="cont">Continue →</button>` : ""}`;
     if (onDone) $(".cont", container).addEventListener("click", (e) => { e.stopPropagation(); onDone(); });
   }
@@ -90,13 +95,13 @@
     const t = topicById[r.topic];
     const likes = 120 + (hash(r.id) % 9800) + (sets.liked.has(r.id) ? 1 : 0);
     const notes = (S.notes[r.id] || []).length + (r.tip ? 1 : 0);
-    const glyphs = Array.from({ length: 7 }, (_, k) => {
+    const glyphs = Array.from({ length: 5 }, (_, k) => {
       const g = t.glyphs[(hash(r.id + k) % t.glyphs.length)];
       const h = hash(r.id + "g" + k);
       return `<span class="glyph" style="left:${(h % 80)}%;top:${60 + (h % 40)}%;--s:${18 + (h % 26)}px;--d:${16 + (h % 14)}s;--delay:-${h % 16}s">${esc(g)}</span>`;
     }).join("");
     return `<section class="reel" data-id="${r.id}" style="${topicVars(t)}">
-      <div class="reel-bg"></div>${glyphs}
+      <div class="reel-bg"></div><div class="cover-wrap">${(window.COVERS || {})[r.topic] || ""}</div>${glyphs}
       <div class="progress">${r.frames.map(() => `<div class="seg"><i></i></div>`).join("")}</div>
       <div class="stage">${r.frames.map((f, k) => `<div class="frame ${f.type}" data-k="${k}">${renderFrame(f)}</div>`).join("")}</div>
       <div class="pause-ind">❚❚</div>
@@ -113,7 +118,7 @@
           <button class="follow ${sets.follows.has(t.id) ? "on" : ""}" data-topic="${t.id}">${sets.follows.has(t.id) ? "Following" : "Follow"}</button></div>
         <div class="r-title">${md(r.title)}</div>
         <div class="caption">${md(r.caption)} <span class="tags">${(r.tags || []).map((g) => "#" + esc(g.replace(/\s+/g, ""))).join(" ")}</span></div>
-        <div class="audio">♪ <span class="mq">lofi kernel beats to study to · ${esc(t.name)} · original audio — ${esc(t.handle)}</span></div>
+        <div class="audio" title="Tap for sound"><span class="snd">${SOUND.musicOn ? "🔊" : "🔇"}</span> ♪ <span class="mq">lofi kernel beats to study to · ${esc(t.name)} · original audio — ${esc(t.handle)}</span></div>
       </div>
     </section>`;
   }
@@ -175,6 +180,8 @@
     player.el = el;
     player.reel = reelById[el.dataset.id];
     history.replaceState(null, "", "#" + player.reel.id);
+    SOUND.setTopic(player.reel.topic);
+    SOUND.sfx("swipe");
     showFrame(0);
   }
 
@@ -190,7 +197,17 @@
     // restart entrance animations
     fr.querySelectorAll("*").forEach((n) => { n.style.animation = "none"; void n.offsetWidth; n.style.animation = ""; });
     $$("pre.f-code", fr).forEach(fitCode);
-    player.dur = frameDuration(r.frames[k]);
+    const f = r.frames[k], normal = frameDuration(f);
+    player.dur = normal;
+    if (view === "feed" && SOUND.voiceOn) {
+      // narrated: advance when the voice finishes (but give code/pictures time to be read)
+      if (normal !== Infinity) player.dur = normal * 2.5;
+      const minRead = f.type === "code" || f.type === "pic" ? normal * 0.6 : 0;
+      SOUND.speakFrame(f, (ok) => {
+        if (player.el !== el || player.idx !== k || player.dur === Infinity) return;
+        player.dur = ok ? Math.max(player.elapsed + 900, minRead) : normal;
+      });
+    } else SOUND.stopSpeech();
     player.elapsed = 0;
     player.start = performance.now();
     player.paused = false;
@@ -240,6 +257,7 @@
     if (auto && S.autoNext) return goReel(1);
     player.el.classList.add("ended");
     player.el.classList.remove("playing");
+    SOUND.stopSpeech();
     cancelAnimationFrame(player.raf);
   }
   function prev() {
@@ -259,6 +277,7 @@
     player.paused = force ?? !player.paused;
     player.el.classList.toggle("paused", player.paused);
     player.el.classList.toggle("playing", !player.paused);
+    SOUND.setPlaying(!player.paused);
   }
   function markSeen(id) {
     if (!sets.seen.has(id)) { sets.seen.add(id); persist(); }
@@ -275,10 +294,11 @@
     $(".share", el).addEventListener("click", (e) => { e.stopPropagation(); share(id); });
     $(".follow", el).addEventListener("click", (e) => { e.stopPropagation(); toggleFollow(r.topic); });
     $(".caption", el).addEventListener("click", (e) => { e.stopPropagation(); e.currentTarget.classList.toggle("open"); });
+    $(".audio", el).addEventListener("click", (e) => { e.stopPropagation(); toggleMusic(); });
 
     // quizzes inside the reel
     $$(".frame.quiz", el).forEach((fr) => {
-      const k = +fr.dataset.k, f = r.frames[k], key = `${id}#${k}`;
+      const k = +fr.dataset.k, f = r.frames[k], key = f.key || `${id}#${k}`;
       fr.addEventListener("click", (e) => {
         const b = e.target.closest(".opt");
         if (!b) return;
@@ -297,7 +317,7 @@
       }
       downAt = performance.now(); downX = e.clientX; downY = e.clientY; moved = false;
       clearTimeout(holdTimer);
-      holdTimer = setTimeout(() => { if (player.el === el && !moved) { player.holding = true; el.classList.add("paused"); } }, 260);
+      holdTimer = setTimeout(() => { if (player.el === el && !moved) { player.holding = true; el.classList.add("paused"); SOUND.setPlaying(false); } }, 260);
     });
     el.addEventListener("pointermove", (e) => {
       if (Math.abs(e.clientX - downX) > 10 || Math.abs(e.clientY - downY) > 10) { moved = true; clearTimeout(holdTimer); }
@@ -306,7 +326,7 @@
       clearTimeout(holdTimer);
       if (!downAt) return;
       const wasHold = player.holding;
-      if (player.holding) { player.holding = false; if (!player.paused) el.classList.remove("paused"); }
+      if (player.holding) { player.holding = false; if (!player.paused) { el.classList.remove("paused"); SOUND.setPlaying(true); } }
       const dt = performance.now() - downAt;
       downAt = 0;
       if (e.type === "pointercancel" || moved || wasHold || dt > 260) return;
@@ -356,12 +376,14 @@
     const id = el.dataset.id;
     sets.liked.has(id) ? sets.liked.delete(id) : sets.liked.add(id);
     persist(); refreshRail(id);
+    if (sets.liked.has(id)) SOUND.sfx("like");
   }
   function toggleSave(el) {
     const id = el.dataset.id;
     const on = !sets.saved.has(id);
     on ? sets.saved.add(id) : sets.saved.delete(id);
     persist(); refreshRail(id);
+    if (on) SOUND.sfx("save");
     toast(on ? "Saved to your profile ★" : "Removed from saved");
   }
   function toggleFollow(topic) {
@@ -396,6 +418,7 @@
       if (f.type === "quiz") return `<h4>❓ ${md(f.q)}</h4><div class="f-body">Answer: <b>${String.fromCharCode(65 + f.answer)}. ${md(f.options[f.answer])}</b> — ${md(f.why || "")}</div>`;
       if (f.type === "text") return `<h4>${md(f.head)}</h4><div class="f-body">${md(f.body)}</div>`;
       if (f.type === "list") return `<h4>${md(f.head)}</h4><ul class="f-list">${f.items.map((i) => `<li>${md(i)}</li>`).join("")}</ul>`;
+      if (f.type === "pic") return `<h4>${md(f.head)}</h4><div class="pic-wrap">${(window.PICS || {})[f.pic] || ""}</div>${f.caption ? `<div class="f-cap">${md(f.caption)}</div>` : ""}`;
       return `<h4>${md(f.head)}</h4><pre class="f-code">${codeHtml(f.code)}</pre>${f.caption ? `<div class="f-cap">${md(f.caption)}</div>` : ""}`;
     }).join("");
     openSheet(`<h3>Deep dive · ${md(r.title)}</h3>
@@ -425,7 +448,7 @@
     $$("#bottomnav button").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
     document.body.classList.toggle("feed-mode", v === "feed");
     closeSheet();
-    if (v !== "feed") { if (player.el) togglePause(true); }
+    if (v !== "feed") { if (player.el) togglePause(true); SOUND.stopSpeech(); SOUND.setPlaying(!!SOUND.musicOn); }
     else if (player.el && player.paused) togglePause(false);
     if (v === "explore") renderExplore();
     if (v === "quiz") renderQuiz();
@@ -448,7 +471,7 @@
 
   function tile(r) {
     const t = topicById[r.topic];
-    return `<button class="tile" data-id="${r.id}" style="${topicVars(t)}"><span class="em">${t.emoji}</span>${sets.seen.has(r.id) ? `<span class="seen">✓ seen</span>` : ""}<span class="tt">${esc(r.title)}</span></button>`;
+    return `<button class="tile" data-id="${r.id}" style="${topicVars(t)}">${(window.COVERS || {})[r.topic] || ""}${r.frames.some((f) => f.type === "pic") ? `<span class="has-pic">🖼</span>` : ""}<span class="em">${t.emoji}</span>${sets.seen.has(r.id) ? `<span class="seen">✓ seen</span>` : ""}<span class="tt">${esc(r.title)}</span></button>`;
   }
   function wireTiles(root, topicFilter) {
     $$(".tile", root).forEach((b) => b.addEventListener("click", () => openInFeed(b.dataset.id, topicFilter ? reelById[b.dataset.id].topic : "all")));
@@ -478,7 +501,7 @@
 
   // Quiz
   const POOL = [];
-  REELS.forEach((r) => r.frames.forEach((f, k) => { if (f.type === "quiz") POOL.push({ key: `${r.id}#${k}`, reel: r, f }); }));
+  REELS.forEach((r) => r.frames.forEach((f, k) => { if (f.type === "quiz") POOL.push({ key: f.key || `${r.id}#${k}`, reel: r, f }); }));
   const qs = { topic: "all", mode: "all", cur: null, right: 0, total: 0, streak: 0 };
   function pickQuestion() {
     let pool = POOL.filter((p) => qs.topic === "all" || p.reel.topic === qs.topic);
@@ -570,6 +593,44 @@
   autoBtn.addEventListener("click", () => { S.autoNext = !S.autoNext; persist(); syncAuto(); toast(S.autoNext ? "Auto-advance to next reel: ON" : "Auto-advance: OFF"); });
   syncAuto();
 
+  // ---------- sound ----------
+  const musicBtn = $("#musicBtn"), voiceBtn = $("#voiceBtn");
+  function syncSound() {
+    musicBtn.textContent = SOUND.musicOn ? "🔊" : "🔇";
+    musicBtn.classList.toggle("on", SOUND.musicOn);
+    voiceBtn.classList.toggle("on", SOUND.voiceOn);
+    $$(".audio .snd").forEach((x) => (x.textContent = SOUND.musicOn ? "🔊" : "🔇"));
+    document.body.classList.toggle("music-on", SOUND.musicOn);
+  }
+  function toggleMusic() {
+    const on = !SOUND.musicOn;
+    if (!SOUND.setMusic(on)) return toast("Audio isn't available in this browser");
+    if (on && player.el) { SOUND.setTopic(player.reel.topic); SOUND.setPlaying(!player.paused); }
+    S.music = on; persist(); syncSound();
+    toast(on ? "🎵 Lofi kernel beats on" : "Music off");
+  }
+  function toggleVoice() {
+    if (!SOUND.hasVoice) return toast("Narration isn't supported in this browser");
+    const on = SOUND.setVoice(!SOUND.voiceOn);
+    S.voice = on; persist(); syncSound();
+    toast(on ? "🗣 Narration on — slides wait for the voice" : "Narration off");
+    if (player.el && view === "feed") showFrame(player.idx);
+  }
+  musicBtn.addEventListener("click", toggleMusic);
+  voiceBtn.addEventListener("click", toggleVoice);
+  // restore saved preferences; browsers need a tap before audio can start
+  if (S.music || S.voice) {
+    const unlock = () => {
+      if (S.music) SOUND.setMusic(true);
+      if (S.voice) SOUND.setVoice(true);
+      if (player.el) { SOUND.setTopic(player.reel.topic); if (S.voice) showFrame(player.idx); }
+      syncSound();
+    };
+    document.addEventListener("pointerdown", unlock, { once: true, capture: true });
+    document.addEventListener("keydown", unlock, { once: true, capture: true });
+  }
+  syncSound();
+
   // ---------- keyboard ----------
   document.addEventListener("keydown", (e) => {
     if (e.target.matches("input, textarea, select")) { if (e.key === "Escape") e.target.blur(); return; }
@@ -581,6 +642,8 @@
     else if (k === "arrowright") { e.preventDefault(); if (player.el.classList.contains("ended")) showFrame(0); else next(false); }
     else if (k === "arrowleft") { e.preventDefault(); prev(); }
     else if (k === " ") { e.preventDefault(); togglePause(); }
+    else if (k === "m") toggleMusic();
+    else if (k === "n") toggleVoice();
     else if (k === "l") toggleLike(player.el);
     else if (k === "s") toggleSave(player.el);
     else if (k === "c") sheetOpen() ? closeSheet() : openDive(player.reel.id);

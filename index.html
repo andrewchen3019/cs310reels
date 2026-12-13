@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#000000" />
   <title>KernelReels — OS study reels</title>
-  <meta name="claude:search" content="A vertical, swipeable short-video style feed of operating systems study reels: animated slides on traps, processes, syscalls, virtual memory, locks, scheduling, file systems, VMs and security, each ending in a quiz question. Tap through slides, like, save, add notes, browse by topic, and drill exam questions in a quiz mode with progress tracking. Dark, phone-shaped, reels or stories style." />
+  <meta name="claude:search" content="A vertical, swipeable short-video style feed of operating systems study reels: animated slides on traps, processes, syscalls, virtual memory, locks, scheduling, file systems, VMs and security, each ending in a quiz question. Tap through slides, like, save, add notes, browse by topic, and drill exam questions in a quiz mode with progress tracking. Animated diagrams illustrate key concepts, with an optional generated lofi soundtrack and spoken narration. Dark, phone-shaped, reels or stories style." />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
@@ -16,6 +16,7 @@
       <li><kbd>↑</kbd> <kbd>↓</kbd> previous / next reel</li>
       <li><kbd>←</kbd> <kbd>→</kbd> previous / next slide</li>
       <li><kbd>Space</kbd> pause / play</li>
+      <li><kbd>M</kbd> music &nbsp; <kbd>N</kbd> narration</li>
       <li><kbd>L</kbd> like &nbsp; <kbd>S</kbd> save &nbsp; <kbd>C</kbd> deep dive</li>
       <li>Tap left/right side of a reel to change slides</li>
       <li>Double-tap to like · press &amp; hold to pause</li>
@@ -26,6 +27,8 @@
     <header class="topbar">
       <div class="brand" id="brand">KernelReels <span class="brand-caret">▾</span></div>
       <div class="topbar-actions">
+        <button class="icon-btn" id="voiceBtn" title="Narrate slides (N)">🗣</button>
+        <button class="icon-btn" id="musicBtn" title="Music & sound effects (M)">🔇</button>
         <button class="icon-btn" id="autoBtn" title="Auto-advance to next reel">⏭</button>
       </div>
     </header>
@@ -82,6 +85,8 @@
   <script src="js/data/arch.js"></script>
   <script src="js/data/labs.js"></script>
   <script src="js/data/gpu.js"></script>
+  <script src="js/pictures.js"></script>
+  <script src="js/audio.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
