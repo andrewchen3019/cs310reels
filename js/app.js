@@ -119,7 +119,7 @@
           <button class="follow ${sets.follows.has(t.id) ? "on" : ""}" data-topic="${t.id}">${sets.follows.has(t.id) ? "Following" : "Follow"}</button></div>
         <div class="r-title">${md(r.title)}</div>${r.lec ? `<div class="lec-badge">📚 ${esc(lecLabel(r))}</div>` : ""}
         <div class="caption">${md(r.caption)} <span class="tags">${(r.tags || []).map((g) => "#" + esc(g.replace(/\s+/g, ""))).join(" ")}</span></div>
-        <div class="audio" title="Tap for sound"><span class="snd">${SOUND.musicOn ? "🔊" : "🔇"}</span> ♪ <span class="mq">lofi kernel beats to study to · ${esc(t.name)} · original audio — ${esc(t.handle)}</span></div>
+        <div class="audio" title="Tap for sound"><span class="snd">${SOUND.musicOn ? "🔊" : "🔇"}</span> ♪ <span class="mq">${esc(SOUND.trackInfo(r.id, r.topic))} · original audio — ${esc(t.handle)}</span></div>
       </div>
     </section>`;
   }
@@ -181,7 +181,7 @@
     player.el = el;
     player.reel = reelById[el.dataset.id];
     history.replaceState(null, "", "#" + player.reel.id);
-    SOUND.setTopic(player.reel.topic);
+    SOUND.setTopic(player.reel.topic, player.reel.id);
     SOUND.sfx("swipe");
     showFrame(0);
   }
@@ -606,7 +606,7 @@
   function toggleMusic() {
     const on = !SOUND.musicOn;
     if (!SOUND.setMusic(on)) return toast("Audio isn't available in this browser");
-    if (on && player.el) { SOUND.setTopic(player.reel.topic); SOUND.setPlaying(!player.paused); }
+    if (on && player.el) { SOUND.setTopic(player.reel.topic, player.reel.id); SOUND.setPlaying(!player.paused); }
     S.music = on; persist(); syncSound();
     toast(on ? "🎵 Lofi kernel beats on" : "Music off");
   }
@@ -624,7 +624,7 @@
     const unlock = () => {
       if (S.music) SOUND.setMusic(true);
       if (S.voice) SOUND.setVoice(true);
-      if (player.el) { SOUND.setTopic(player.reel.topic); if (S.voice) showFrame(player.idx); }
+      if (player.el) { SOUND.setTopic(player.reel.topic, player.reel.id); if (S.voice) showFrame(player.idx); }
       syncSound();
     };
     document.addEventListener("pointerdown", unlock, { once: true, capture: true });

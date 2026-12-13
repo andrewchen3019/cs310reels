@@ -23,6 +23,7 @@ window.TOPICS = [
   { id: "arch",     name: "OS Architectures", handle: "micro.kernel",     emoji: "🏛️", c1: "#614385", c2: "#516395", glyphs: ["IPC", "libOS", "μ", "server", "uni"] },
   { id: "labs",     name: "Labs",            handle: "xv6.labrat",        emoji: "🧪", c1: "#43cea2", c2: "#185a9d", glyphs: ["make qemu", "usertests", "panic", "gdb", "grade"] },
   { id: "gpu",      name: "GPUs (just for fun)", handle: "paged.attention", emoji: "🎮", c1: "#00f260", c2: "#0575e6", glyphs: ["KV$", "UVM", "SM", "warp", "pin"] },
+  { id: "exam",     name: "Exam Practice",   handle: "final.boss",        emoji: "📝", c1: "#fc466b", c2: "#3f5efb", glyphs: ["Q1", "2 pts", "select all", "Part 2", "why?"] },
 ];
 
 window.REELS = [];

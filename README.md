@@ -17,7 +17,7 @@ python3 -m http.server 8000
 - **📚 Lecture tags**: each reel shows which lecture deck it comes from, and Explore tiles show `L<n>`. Search "lecture 15" or "L15" to find a lecture's reels.
 - **Profile**: watched progress for each topic, plus your saved and liked reels.
 - **Pictures**: 31 reels include an animated diagram, such as the trap loop, a page walk, copy-on-write, RAID-5 parity or the MLFQ demotion. Tiles marked 🖼 have one.
-- **Sound**: 🔇/🔊 in the top bar (or `M`, or tap the ♪ line on a reel) plays a generated lofi beat. Each topic has its own key and tempo, and likes, saves and quiz answers get sound effects. 🗣 (or `N`) turns on narration: the slides are read aloud, and each slide waits for the voice to finish. All audio is generated in the browser, so there are no audio files.
+- **Sound**: 🔇/🔊 in the top bar (or `M`, or tap the ♪ line on a reel) plays a generated soundtrack. Every reel gets its own track: the reel id seeds one of 10 genres (lofi, synthwave, chiptune, jazz trio, ambient, trap, bossa nova, drum & bass, music-box waltz, acid techno; each topic leans on a few), plus the key, mode, tempo, chord progressions and melody. Tracks have an intro, A/B sections and drum fills, and the ♪ line shows the track's name, genre, tempo and key. Likes, saves and quiz answers get sound effects. 🗣 (or `N`) turns on narration: the slides are read aloud, and each slide waits for the voice to finish. All audio is generated in the browser, so there are no audio files.
 
 Progress, likes, saves, notes and quiz history are kept in `localStorage`.
 
@@ -26,6 +26,8 @@ Reels live in `js/data/<topic>.js`. Each reel is a list of frames built with the
 `T(head, body)`, `L(head, items)`, `C(head, code, caption)` and `Q(question, options, answerIndex, why)`.
 Pictures are animated SVGs in `js/pictures.js`. `REEL_PICS` at the bottom of that file decides which reel gets which picture and where.
 In text, `**bold**`, `` `code` `` and `==highlight==` are supported.
+
+`js/data/exam.js` holds the 📝 Exam Practice reels: new questions written in the formats of past CPS 310/510 finals (predict-the-output, before/after lab traces, design-a-VM-feature, principle matching, policy tweaks, FS ranking, find-the-bug), each tagged with the lectures it draws on.
 
 `js/data/lectures.js` maps each reel to its lecture(s) and holds the reels written directly from the slides. New reels there use `after: "<reel id>"` to sit next to a related reel. Extra frames for an existing reel are appended to the end, so the quiz history keys (`<reel id>#<frame index>`) don't change.
 

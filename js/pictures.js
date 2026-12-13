@@ -339,6 +339,7 @@
     security: cv(`<circle cx="75" cy="100" r="30"/><circle cx="75" cy="100" r="10"/><path d="M105 100 H170 M150 100 V120 M165 100 V115"/>`),
     arch: cv(`<path d="M30 60 L100 25 L170 60 Z M40 170 H160 M55 70 V160 M85 70 V160 M115 70 V160 M145 70 V160"/>`),
     labs: cv(`<path d="M80 30 H120 M88 30 V80 L50 160 H150 L112 80 V30"/><path d="M65 130 H135"/>`),
+    exam: cv(`<rect x="50" y="30" width="100" height="140" rx="8"/><path d="M70 60 H130 M70 85 H130 M70 110 H110"/><path d="M120 150 L165 105 L175 115 L130 160 Z"/>`),
     gpu: cv(`<rect x="30" y="50" width="140" height="100" rx="8"/>${[0, 1, 2, 3].map((i) => [0, 1].map((j) => `<rect x="${45 + i * 30}" y="${65 + j * 38}" width="20" height="28" rx="3"/>`).join("")).join("")}`),
   };
 
