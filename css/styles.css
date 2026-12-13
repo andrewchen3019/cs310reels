@@ -319,3 +319,8 @@ body.music-on .reel.playing .disc { box-shadow: 0 0 0 3px rgba(255,255,255,.25),
 @media (prefers-reduced-motion: reduce) {
   .reel-bg, .glyph, .cover-wrap, .audio .mq, .pic .ln.flow, .pic .wave, .pic .wave2 { animation: none !important; }
 }
+
+/* ---------- lecture source badges ---------- */
+.lec-badge { display: inline-block; margin: 2px 0 4px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); }
+.tile .lec-t { position: absolute; right: 6px; top: 28px; z-index: 2; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: rgba(0,0,0,.45); }
+.lec-src { font-size: 12.5px; opacity: .8; margin: -4px 0 10px; }

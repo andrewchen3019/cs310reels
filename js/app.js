@@ -30,7 +30,8 @@
   const fmtCount = (n) => (n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "") + "K" : String(n));
   const topicVars = (t) => `--c1:${t.c1};--c2:${t.c2}`;
   const frameText = (f) => [f.head, f.body, f.q, f.why, f.caption, f.code, ...(f.items || []), ...(f.options || [])].filter(Boolean).join(" ");
-  const reelText = (r) => [r.title, r.caption, r.tip, ...(r.tags || []), ...r.frames.map(frameText)].join(" ").toLowerCase();
+  const lecLabel = (r) => (r.lec ? `Lecture${/[–,]/.test(r.lec) ? "s" : ""} ${r.lec}` : "");
+  const reelText = (r) => [r.title, r.caption, r.tip, lecLabel(r), r.lec ? "L" + r.lec : "", ...(r.tags || []), ...r.frames.map(frameText)].join(" ").toLowerCase();
 
   function frameDuration(f) {
     if (f.type === "quiz") return Infinity;
@@ -116,7 +117,7 @@
       <div class="info">
         <div class="who"><span class="avatar">${t.emoji}</span>${esc(t.handle)}
           <button class="follow ${sets.follows.has(t.id) ? "on" : ""}" data-topic="${t.id}">${sets.follows.has(t.id) ? "Following" : "Follow"}</button></div>
-        <div class="r-title">${md(r.title)}</div>
+        <div class="r-title">${md(r.title)}</div>${r.lec ? `<div class="lec-badge">📚 ${esc(lecLabel(r))}</div>` : ""}
         <div class="caption">${md(r.caption)} <span class="tags">${(r.tags || []).map((g) => "#" + esc(g.replace(/\s+/g, ""))).join(" ")}</span></div>
         <div class="audio" title="Tap for sound"><span class="snd">${SOUND.musicOn ? "🔊" : "🔇"}</span> ♪ <span class="mq">lofi kernel beats to study to · ${esc(t.name)} · original audio — ${esc(t.handle)}</span></div>
       </div>
@@ -421,7 +422,7 @@
       if (f.type === "pic") return `<h4>${md(f.head)}</h4><div class="pic-wrap">${(window.PICS || {})[f.pic] || ""}</div>${f.caption ? `<div class="f-cap">${md(f.caption)}</div>` : ""}`;
       return `<h4>${md(f.head)}</h4><pre class="f-code">${codeHtml(f.code)}</pre>${f.caption ? `<div class="f-cap">${md(f.caption)}</div>` : ""}`;
     }).join("");
-    openSheet(`<h3>Deep dive · ${md(r.title)}</h3>
+    openSheet(`<h3>Deep dive · ${md(r.title)}</h3>${r.lec ? `<div class="lec-src">📚 From your slides: ${esc(lecLabel(r))}</div>` : ""}
       ${r.tip ? `<div class="cmt" style="${topicVars(t)}"><span class="avatar">${t.emoji}</span><div><div class="meta">${esc(t.handle)} · <span class="pin">📌 Pinned · exam tip</span></div>${md(r.tip)}</div></div>` : ""}
       <div id="notes">${notes.map((n, i) => `<div class="cmt"><span class="avatar" style="--c1:#444;--c2:#888">🧑‍🎓</span><div><div class="meta">you · note<button class="del" data-i="${i}">delete</button></div>${esc(n)}</div></div>`).join("")}</div>
       <div class="transcript"><div class="meta" style="color:#999;font-size:12px">FULL TRANSCRIPT</div>${transcript}</div>
@@ -471,7 +472,7 @@
 
   function tile(r) {
     const t = topicById[r.topic];
-    return `<button class="tile" data-id="${r.id}" style="${topicVars(t)}">${(window.COVERS || {})[r.topic] || ""}${r.frames.some((f) => f.type === "pic") ? `<span class="has-pic">🖼</span>` : ""}<span class="em">${t.emoji}</span>${sets.seen.has(r.id) ? `<span class="seen">✓ seen</span>` : ""}<span class="tt">${esc(r.title)}</span></button>`;
+    return `<button class="tile" data-id="${r.id}" style="${topicVars(t)}">${(window.COVERS || {})[r.topic] || ""}${r.frames.some((f) => f.type === "pic") ? `<span class="has-pic">🖼</span>` : ""}<span class="em">${t.emoji}</span>${sets.seen.has(r.id) ? `<span class="seen">✓ seen</span>` : ""}<span class="tt">${esc(r.title)}</span>${r.lec ? `<span class="lec-t">L${esc(r.lec)}</span>` : ""}</button>`;
   }
   function wireTiles(root, topicFilter) {
     $$(".tile", root).forEach((b) => b.addEventListener("click", () => openInFeed(b.dataset.id, topicFilter ? reelById[b.dataset.id].topic : "all")));

@@ -25,7 +25,7 @@ addReels("devio", [
     tags: ["MMIO", "volatile", "kvmmake", "UART"],
     frames: [
       T("Memory-mapped I/O", "Device registers occupy **physical addresses**. A load/store to them goes over the bus to the device instead of DRAM."),
-      C("xv6 maps them in the kernel page table (vm.c)", "kvmmap(kpgtbl, UART0,   UART0,   PGSIZE, PTE_R | PTE_W);\nkvmmap(kpgtbl, VIRTIO0, VIRTIO0, PGSIZE, PTE_R | PTE_W);\nkvmmap(kpgtbl, PLIC,    PLIC,    0x4000000, PTE_R | PTE_W);", "Direct-mapped (VA == PA), no PTE_X, no PTE_U."),
+      C("xv6 maps them in the kernel page table (vm.c)", "kvmmap(kpgtbl, UART0,   UART0,   PGSIZE, PTE_R | PTE_W);\nkvmmap(kpgtbl, VIRTIO0, VIRTIO0, PGSIZE, PTE_R | PTE_W);\nkvmmap(kpgtbl, PLIC,    PLIC,    0x400000,  PTE_R | PTE_W);", "Direct-mapped (VA == PA), no PTE_X, no PTE_U."),
       C("Driver access (uart.c)", "#define Reg(r) ((volatile unsigned char *)(UART0 + r))\n#define ReadReg(r)    (*(Reg(r)))\n#define WriteReg(r,v) (*(Reg(r)) = (v))\n\nwhile((ReadReg(LSR) & LSR_TX_IDLE) == 0) ;\nWriteReg(THR, c);", ""),
       L("Gotchas", [
         "**volatile**: compiler must not cache/elide/reorder device accesses",

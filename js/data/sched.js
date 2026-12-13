@@ -63,8 +63,8 @@ addReels("sched", [
   },
   {
     id: "mlfq",
-    title: "MLFQ: learn from the past 🧠",
-    caption: "The 5 rules. Approximate SJF without knowing job lengths.",
+    title: "MLFQ fixes: the OSTEP rules 🧠",
+    caption: "Answers to lecture's gaming & starvation questions: allotments and priority boosts.",
     tags: ["MLFQ", "priority boost", "gaming"],
     frames: [
       C("The rules (OSTEP)", "1. Pri(A) > Pri(B) → A runs\n2. Pri(A) = Pri(B) → RR between them\n3. New job → top priority\n4. Once a job uses its time ALLOTMENT at a level\n   (no matter how many times it gave up the CPU),\n   its priority drops\n5. Every period S → boost ALL jobs to the top", ""),

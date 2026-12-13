@@ -1,30 +1,31 @@
 addReels("kernel", [
   {
-    id: "os-three-roles",
+    id: "os-roles",
     title: "The OS has 3 jobs 🎭",
-    caption: "Referee, Illusionist, Glue. If an exam asks 'what role is this?' — this is the reel.",
-    tags: ["roles", "referee", "illusionist", "glue"],
+    caption: "Multiplex, abstract, protect (Roscoe's definition, used all semester).",
+    tags: ["roles", "multiplexing", "abstraction", "protection"],
     frames: [
-      T("POV: you are the OS", "You have **three** jobs at once: ==Referee==, ==Illusionist==, and ==Glue==."),
-      L("🧑‍⚖️ Referee", [
-        "**Manage & protect** shared resources between apps",
-        "Isolation: one buggy/malicious app can't wreck others or the kernel",
-        "Allocation + fairness: who gets the CPU, how much memory",
+      T("What is an OS?", "A body of software that ==1. multiplexes== the hardware resources, ==2. abstracts== the hardware platform, and ==3. protects== software principals from each other (using hardware). Timothy Roscoe, ETH Zurich"),
+      L("🔀 Multiplexing", [
+        "Share one resource among many apps: **who gets it, when, how much**",
+        "CPU: **scheduling**; storage: file systems + **I/O scheduling**",
+        "Devices assume one central manager; the OS lets many apps share them",
       ]),
-      L("🎩 Illusionist", [
-        "**Virtualize** hardware: every process feels like it owns the machine",
-        "Infinite-ish CPUs (time-slicing), private huge memory (virtual memory)",
-        "Hide physical limits and quirks",
+      L("🧱 Abstraction", [
+        "Replace low-level hardware interfaces with nicer ones",
+        "CPU → **processes & threads**; memory → **virtual address spaces**",
+        "Storage → drivers, **block I/O**, **files & directories**",
       ]),
-      L("🧴 Glue", [
-        "**Common services** / abstractions shared by all apps",
-        "Files, sockets, pipes, windows, a standard syscall API",
-        "Apps don't each re-implement a disk driver",
+      L("🛡️ Protection", [
+        "Isolate mutually distrusting principals, enforced **with hardware help**",
+        "CPU → **process isolation** (modes, timer); memory → page tables",
+        "Storage → **file-system permissions**",
       ]),
-      C("Apply it to hardware", "            Referee            Illusionist          Glue\nCPU     scheduling,        each proc 'has'      threads API,\n        timer preemption   its own CPU          fork/exec\nMemory  page-table         private virtual      malloc/mmap,\n        isolation          address space        shared memory\nDisk    permissions,       'files' instead      open/read/write,\n        quotas             of raw blocks        directories", "Be ready to fill this table for any resource."),
-      Q("The OS gives each process a private address space starting at 0. Which role is this primarily?", ["Referee", "Illusionist", "Glue", "None — that's hardware's job"], 1, "Making each process believe it has its own memory is **virtualization** → Illusionist. (Enforcing that it can't touch others' memory is the Referee part.)"),
+      C("Apply it to hardware (Lectures 1–2, 15)", "         Multiplex    Abstract        Protect\nCPU      scheduling   procs/threads   process isolation\nMemory   allocation   virtual addr    page-table\n                      spaces          isolation\nStorage  FS + I/O     drivers, block  FS permissions\n         scheduling   I/O, files\nDevices  share among  drivers, nicer  isolate apps the\n         many apps    interfaces      device can't tell apart", "Be ready to fill this table for any resource."),
+      Q("The OS gives each process a private address space starting at 0. Which role is this primarily?", ["Multiplexing", "Abstraction", "Protection", "None, that's hardware's job"], 1, "A clean private address space hides physical memory layout, which is abstraction. Keeping other processes out of it is protection; deciding who gets which frames is multiplexing."),
+      Q("The scheduler picks which thread runs next on a core. Which role?", ["Multiplexing", "Abstraction", "Protection", "All equally"], 0, "Dividing one CPU among many threads is multiplexing."),
     ],
-    tip: "Many mechanisms serve more than one role. Virtual memory is both Referee (isolation) and Illusionist (private address space). Say which aspect you mean.",
+    tip: "Many mechanisms serve more than one role. Virtual memory abstracts (private address space), protects (isolation) and multiplexes (sharing RAM). Say which aspect you mean.",
   },
   {
     id: "hw-primitives",

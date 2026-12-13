@@ -41,31 +41,6 @@ addReels("labs", [
     tip: "Trace the state: ticks_since, in_handler, saved epc — at each timer tick and at sigreturn.",
   },
   {
-    id: "lab-memory",
-    title: "Lab Memory: tracing dmalloc / dfree 🧮",
-    caption: "Know exactly how allocator state changes per call.",
-    tags: ["dmalloc", "dfree", "allocator", "header", "canary"],
-    frames: [
-      T("Heads up", "This reel describes a typical **debugging allocator** design. Match it against **your** implementation & handout."),
-      C("Typical block layout", "[ header: size, magic/status, (file:line) ][ user payload ... ][ trailer canary ]\n                                         ^\n                                pointer returned by dmalloc", ""),
-      L("dmalloc(sz)", [
-        "Check for **overflow** in sz + metadata sizes → fail (update fail stats) if so",
-        "Allocate sz + header + trailer from the underlying allocator",
-        "Fill header (size, ACTIVE magic), write canary after payload",
-        "Update stats: active count/size, total count/size, heap min/max",
-      ]),
-      L("dfree(ptr)", [
-        "NULL → no-op",
-        "**Invalid free**: ptr outside heap range or header magic wrong → report",
-        "**Double free**: header says already FREED → report",
-        "**Boundary write**: canary changed → report",
-        "Mark FREED, update active stats, release memory",
-      ]),
-      Q("Program: p = dmalloc(10); q = dmalloc(20); dfree(p); — active allocations count and active bytes?", ["2 and 30", "1 and 20", "1 and 10", "0 and 0"], 1, "Only q remains active: 1 allocation of 20 bytes (payload bytes)."),
-    ],
-    tip: "Exam style: given a sequence of dmalloc/dfree calls, show the stats and which errors get detected.",
-  },
-  {
     id: "lab-cow",
     title: "Lab CoW: copy-on-write fork 🐄",
     caption: "Share pages read-only, copy on the first write fault.",
@@ -94,7 +69,7 @@ addReels("labs", [
     caption: "Why your locking is correct — and fast enough.",
     tags: ["sync", "contention", "per-cpu", "lock"],
     frames: [
-      T("Heads up", "Your Sync lab's exact task may differ. These are the arguments you should be able to make about **any** lock-based solution."),
+      T("Heads up", "The lecture slides don't spell out the Sync lab spec, so this reel gives the arguments from Lectures 9–13 that you should be able to make about **any** lock-based solution."),
       L("Correctness questions", [
         "What **invariant** does each lock protect? Which fields?",
         "Is every access to that state done **while holding** the lock?",
@@ -116,7 +91,7 @@ addReels("labs", [
     caption: "Hooks you'd touch to implement a new policy.",
     tags: ["sched", "scheduler()", "yield", "proc.c"],
     frames: [
-      T("Heads up", "Whatever policy your lab implemented (priorities, MLFQ, lottery, stride…), know these hook points and be able to trace per-tick state."),
+      T("Heads up", "Lab Scheduling is **new this semester** and comes with a **performance evaluation** (Lecture 1). The slides don't give its spec, so here are the xv6 hook points from the Lecture 14 scheduler exploration (`struct cpu` in proc.h, `scheduler()` in proc.c, `wfi` when idle)."),
       L("Hook points", [
         "`struct proc`: add policy state (priority, tickets, ticks used, pass…)",
         "`allocproc()` / `fork()`: initialize / inherit it",
