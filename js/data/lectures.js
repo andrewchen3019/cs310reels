@@ -30,8 +30,7 @@
     "cia": "22", "threat-model": "22", "meltdown": "22–23", "design-principles": "22–23", "tcb": "22–23",
     "authentication": "22", "authorization": "22",
     "monolithic": "24", "microkernel": "24", "exo-uni": "24", "read-across-archs": "24–25",
-    "lab-util": "1–2", "lab-alarm": "3", "lab-memory-freelist": "4", "lab-cow": "7", "lab-sync": "9–12",
-    "lab-sched": "13–15", "lab-thread": "8",
+    "lab-alarm": "3", "lab-cow": "7",
     "gpu-fun": "26",
   };
 
@@ -52,8 +51,23 @@
         "So FFS keeps a directory's files (inodes + data) in the **same cylinder group** → short seeks",
       ]),
     ],
+    "lab-alarm": [
+      C("alarmtest's three tests", "test0  the handler gets called at all (\"alarm!\")\ntest1  the interrupted code resumes correctly, registers intact,\n       and the alarm re-arms (periodic)\ntest2  no re-entrant calls while a handler is still running\nthen   usertests must still pass\nsigalarm(0, 0) turns alarms off", "Ticks count only while the process is running on the CPU (which_dev == 2 in usertrap)."),
+      L("Warm-up questions from the handout", [
+        "Function arguments live in **a0–a7** (e.g. the 13 in main's printf call)",
+        "`printf(\"x=%d y=%d\", 3)` prints garbage for y: whatever happens to be in **a2**",
+        "`backtrace()`: the frame pointer is in **s0/fp**; return address at **fp − 8**, saved previous fp at **fp − 16**; stop at the kernel stack page's bounds (`PGROUNDUP(fp)`)",
+      ]),
+    ],
     "lab-cow": [
-      T("New this semester (Lecture 1)", "Lab CoW was extended with a **performance evaluation**: be ready to explain *why* CoW fork is faster (no up-front copying — pages that are never written are never copied, e.g. fork followed by exec)."),
+      C("Warm-up: vmprint (graded)", "page table 0x0000000087f6e000\n ..0: pte 0x0000000021fda801 pa 0x0000000087f6a000\n .. ..0: pte 0x0000000021fda401 pa 0x0000000087f69000\n .. .. ..0: pte 0x0000000021fdac1f pa 0x0000000087f6b000\n ..255: pte 0x0000000021fdb401 pa 0x0000000087f6d000\n .. ..511: pte ... pa ...\n .. .. ..510: pte ... (trapframe)\n .. .. ..511: pte ... (trampoline)", "One line per VALID PTE, indented by depth; called for pid 1 at the end of exec."),
+      L("Spec details (85% implementation)", [
+        "Done when **cowtest** (simple, three, file) and **usertests** pass",
+        "Refcounts: kalloc sets 1, fork increments, dropping a mapping decrements, kfree frees only at **0**; a fixed array indexed by `pa / 4096` is fine",
+        "Mark COW PTEs with an **RSW** bit; `copyout()` must handle COW pages too; no memory on a COW fault → **kill** the process",
+      ]),
+      C("Performance evaluation (15%)", "user/benchmark <writable pages> <percent the child writes>\n  time from just before fork() until the child exits (µs),\n  using now() and print_us() from user/timer.h\nsweep percent 0..100 at a fixed page count, under base xv6\nand under CoW → plot both lines, find the BREAKEVEN %", "≤ 1-page PDF: graph, methodology, analysis."),
+      Q("Which end of the sweep does CoW lose, and why?", ["0%: it copies everything up front", "100%: every page is still copied, plus a page-fault trap per page", "50%: refcounting is slow", "It never loses"], 1, "At 0% (e.g. fork then exec) CoW wins big. At 100% it does all the same copying as normal fork, plus the fault overhead."),
     ],
     "gpu-fun": [
       L("Lecture 26: the fix for DMA vs demand paging", [
@@ -308,6 +322,7 @@
         C("vruntime", "nice ∈ [−20, 19]\nweight = weight[20 + nice]    (nice 0 → 1024)\nrun for T → vruntime += T × weight[20] / weight\n\nnice −20: vruntime grows at ~0.012× real time\nnice 0:   grows at 1×\npick the LOWEST vruntime: red-black tree, cached\nmin pointer → O(1) pick, O(log N) insert", ""),
         C("Time slice", "slice = sched_latency × weight / Σ(weights of RUNNABLE tasks)\nfloored at min_granularity (which stretches the latency window)\n\nlatency 24 ms; A, B nice 0 (1024 each); C weight 2048\n→ A 6 ms, B 6 ms, C 12 ms\n→ each gains 6 ms of vruntime: fair in virtual time", ""),
         C("New and waking tasks", "new task: inherits its PARENT's vruntime\nwaking:   vruntime = max(old,\n            min_vruntime(rq) − wakeup_granularity)", "Short sleeps keep their old value; long sleepers get a small head start instead of monopolising the CPU."),
+        T("Lab Sched uses slightly different rules", "The lab follows Linux 6.3: a waking task gets `max(v, min_vruntime − SCHED_LATENCY_NS/2)`, and a forked child starts one **vslice** after min_vruntime. See the Lab Sched reels."),
         Q("A task slept for a long time: its vruntime is 100, the runqueue's minimum is 500, wakeup_granularity is 4. Its new vruntime?", ["100", "496", "500", "504"], 1, "max(100, 500 − 4) = 496: slightly ahead of everyone, but no huge backlog of credit."),
       ] },
     { topic: "sched", after: "cfs-math", lec: "15",
@@ -648,24 +663,6 @@
         Q("What does an exokernel keep in the kernel?", ["File systems and drivers", "Only multiplexing and protection of raw resources", "Everything except scheduling", "Nothing; it's all user space"], 1, "Abstractions move into application libraries."),
       ] },
 
-    // ===================== LABS =====================
-    { topic: "labs", after: "lab-alarm", lec: "4",
-      id: "lab-memory-freelist", title: "Lab Memory: the free list, byte by byte 🧮",
-      caption: "Trace metadata_t through malloc and free, using Lecture 4's numbers.",
-      tags: ["metadata_t", "free list", "malloc", "free", "splitting"],
-      frames: [
-        C("The header (Lecture 4)", "typedef struct metadata {\n  size_t size;              // bytes AFTER this header\n  struct metadata *next;    // free list is doubly linked\n  struct metadata *prev;\n} metadata_t;               // 8 + 8 + 8 = 24 bytes on 64-bit", "malloc returns (void*)(header + 1): the bytes right after the header."),
-        C("Trace in a 4096-byte region", "start:          one free block   size = 4096 − 24 = 4072\np1 = malloc(100)  split: 100 + 24 used → free size 3948\np2 = malloc(200)  split: 200 + 24 used → free size 3724\nfree(p2)          p2's block (size 200) goes back on the free list", "Every allocation costs size + 24 bytes of the free block."),
-        L("Things to be able to explain", [
-          "**Splitting**: carve size + 24 off a bigger free block; if the leftover is too small to hold a header, hand out the whole block instead (internal fragmentation)",
-          "**Coalescing**: when adjacent blocks are both free, merge them (size += other.size + 24)",
-          "**Policy** (first/best fit) decides *which* free block; the mechanism stays the same",
-          "Growing: ask for more memory (e.g. `sbrk`) when nothing fits",
-        ]),
-        Q("Same start, but skip free(p2): p3 = malloc(50) is carved from the 3724-byte free block. Its new size?", ["3674", "3650", "3700", "3724"], 1, "3724 − (50 + 24) = 3650."),
-        Q("Now p2 (200 bytes) and p3 (50 bytes) sit next to each other. free(p2); free(p3) with coalescing. Size of the merged free block?", ["250", "274", "298", "226"], 1, "200 + 50 + 24: p3's header is no longer needed, so its 24 bytes join the payload."),
-      ],
-      tip: "Exam style: give the free list (addresses + sizes) after each call. Write sizes as 'payload, excluding the 24-byte header'." },
   ];
 
   // ---------- apply ----------

@@ -44,14 +44,14 @@ addReels("procs", [
     tags: ["1:1", "N:1", "user threads", "kernel threads"],
     frames: [
       T("The question", "How many **kernel-visible** threads back your **user-level** threads?"),
-      L("1:1 (kernel threads, e.g. Linux pthreads)", [
+      L("1:1 (kernel threads: Linux pthreads, Lab Thread's clone)", [
         "✅ Blocking syscall blocks **only that thread**",
         "✅ True **parallelism** on multiple cores",
         "✅ Kernel can preempt fairly",
         "❌ Create / switch / sync goes through the **kernel** (syscall + trap overhead)",
         "❌ Kernel memory per thread",
       ]),
-      L("N:1 (user-level threads, e.g. uthread lab)", [
+      L("N:1 (user-level threads; preempt via SIGALRM)", [
         "✅ Switches are just function calls — **very fast**",
         "✅ Custom scheduling policy per app; works on any OS",
         "❌ One blocking syscall/page fault blocks **all** N threads (kernel sees 1)",

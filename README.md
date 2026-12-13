@@ -29,4 +29,4 @@ In text, `**bold**`, `` `code` `` and `==highlight==` are supported.
 
 `js/data/lectures.js` maps each reel to its lecture(s) and holds the reels written directly from the slides. New reels there use `after: "<reel id>"` to sit next to a related reel. Extra frames for an existing reel are appended to the end, so the quiz history keys (`<reel id>#<frame index>`) don't change.
 
-The slides give details for Labs Alarm, Memory and CoW. They don't give the Sync and Scheduling lab specs, so those reels are marked as general reasoning.
+The lab reels in `js/data/labs.js` follow the Fall 2026 handouts (Util, Alarm, Memory, CoW, Sync, Sched, Thread) from the course's assignments page.
