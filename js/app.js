@@ -174,7 +174,7 @@
     stopPlayer();
     player.el = el;
     player.reel = reelById[el.dataset.id];
-    history.replaceState(null, "", "#r=" + player.reel.id);
+    history.replaceState(null, "", "#" + player.reel.id);
     showFrame(0);
   }
 
@@ -372,7 +372,7 @@
     toast(on ? `Following @${topicById[topic].handle}` : "Unfollowed");
   }
   function share(id) {
-    const url = location.href.split("#")[0] + "#r=" + id;
+    const url = location.href.split("#")[0] + "#" + id;
     const done = () => toast("Link copied 🔗");
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => toast(url));
     else toast(url);
@@ -555,7 +555,8 @@
     $$(".tabs button", body).forEach((b) => b.addEventListener("click", () => { profTab = b.dataset.t; renderProfile(); }));
     wireTiles(body, false);
     $(".reset", body).addEventListener("click", () => {
-      if (!confirm("Reset watched, likes, saves, notes and quiz history?")) return;
+      const btn = $(".reset", body);
+      if (!btn.dataset.armed) { btn.dataset.armed = "1"; btn.textContent = "Tap again to erase watched, likes, saves, notes & quiz history"; return; }
       Object.assign(S, blank());
       for (const k in sets) sets[k].clear();
       persist(); renderProfile();
@@ -591,7 +592,7 @@
   });
 
   // ---------- boot ----------
-  const startId = (location.hash.match(/^#r=([\w-]+)/) || [])[1];
+  const startId = (location.hash.match(/^#(?:r=)?([\w-]+)$/) || [])[1];
   document.body.classList.add("feed-mode");
   renderChips();
   renderFeed(reelById[startId] ? startId : null);
