@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>KernelReels — OS study reels</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <aside class="side-help" aria-hidden="true">
+    <h2>KernelReels</h2>
+    <p>Short-form OS review. Swipe or scroll for the next reel.</p>
+    <ul>
+      <li><kbd>↑</kbd> <kbd>↓</kbd> previous / next reel</li>
+      <li><kbd>←</kbd> <kbd>→</kbd> previous / next slide</li>
+      <li><kbd>Space</kbd> pause / play</li>
+      <li><kbd>L</kbd> like &nbsp; <kbd>S</kbd> save &nbsp; <kbd>C</kbd> deep dive</li>
+      <li>Tap left/right side of a reel to change slides</li>
+      <li>Double-tap to like · press &amp; hold to pause</li>
+    </ul>
+  </aside>
+
+  <div id="app">
+    <header class="topbar">
+      <div class="brand" id="brand">KernelReels <span class="brand-caret">▾</span></div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="autoBtn" title="Auto-advance to next reel">⏭</button>
+      </div>
+    </header>
+    <nav class="chips" id="chips" aria-label="Topics"></nav>
+
+    <main id="views">
+      <section class="view active" id="view-feed">
+        <div class="feed" id="feed"></div>
+      </section>
+
+      <section class="view" id="view-explore">
+        <div class="pad">
+          <input type="search" id="search" class="search" placeholder="Search concepts: TLB, fork, RCU, RAID…" />
+          <div id="exploreBody"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-quiz">
+        <div class="pad" id="quizBody"></div>
+      </section>
+
+      <section class="view" id="view-saved">
+        <div class="pad" id="savedBody"></div>
+      </section>
+    </main>
+
+    <nav class="bottomnav" id="bottomnav">
+      <button data-view="feed" class="active"><span>▶</span>Reels</button>
+      <button data-view="explore"><span>⌕</span>Explore</button>
+      <button data-view="quiz"><span>?</span>Quiz</button>
+      <button data-view="saved"><span>★</span>Profile</button>
+    </nav>
+
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-grip"></div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="js/data/core.js"></script>
+  <script src="js/data/kernel.js"></script>
+  <script src="js/data/procs.js"></script>
+  <script src="js/data/syscalls.js"></script>
+  <script src="js/data/vm.js"></script>
+  <script src="js/data/sync.js"></script>
+  <script src="js/data/sched.js"></script>
+  <script src="js/data/devio.js"></script>
+  <script src="js/data/fs.js"></script>
+  <script src="js/data/power.js"></script>
+  <script src="js/data/virt.js"></script>
+  <script src="js/data/security.js"></script>
+  <script src="js/data/arch.js"></script>
+  <script src="js/data/labs.js"></script>
+  <script src="js/data/gpu.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
